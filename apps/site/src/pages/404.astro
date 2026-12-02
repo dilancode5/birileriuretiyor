@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n/ui';
+---
+<Base lang="tr" title="404">
+  <section class="container nf">
+    <span class="code bu-display" aria-hidden="true">404</span>
+    <h1 class="bu-display">{t('tr', 'notfound.title')}</h1>
+    <p>{t('tr', 'notfound.body')}</p>
+    <p lang="en" class="en">{t('en', 'notfound.title')} {t('en', 'notfound.body')}</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="/">{t('tr', 'notfound.home')}</a>
+      <a class="btn btn-ghost" href="/en/" lang="en">{t('en', 'notfound.home')}</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding-block: clamp(64px, 12vw, 140px) 0; display: grid; gap: 16px; }
+  .code { font-size: clamp(5rem, 20vw, 11rem); line-height: .9; background: var(--bu-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; padding-right: .1em; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  p { color: var(--bu-muted); max-width: 52ch; }
+  .en { font-size: .95rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+</style>

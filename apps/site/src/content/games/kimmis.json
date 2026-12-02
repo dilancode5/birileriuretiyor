@@ -1,0 +1,149 @@
+{
+  "name": "Kimmiş?",
+  "url": "https://kimmis.birileriuretiyor.com/",
+  "tagline": {
+    "tr": "Arkadaşlarınla takım halinde oynanan online tahmin oyunu. Oda kur, kodu paylaş, gizli kartı evet/hayır sorularıyla ilk sen bul.",
+    "en": "An online team guessing game to play with friends. Open a room, share the code and be the first to find the hidden card with yes/no questions."
+  },
+  "genre": {
+    "tr": "Parti · Tahmin",
+    "en": "Party · Guessing"
+  },
+  "seoTitle": {
+    "tr": "Kimmiş? – Arkadaşlarınla ücretsiz online tahmin oyunu",
+    "en": "Kimmiş? – Free online team guessing game"
+  },
+  "seoDescription": {
+    "tr": "Kimmiş? (Kimmis): arkadaşlarınla takım halinde oynanan ücretsiz online tahmin oyunu. TR Pop, Klasik, K-pop, kediler ve bayraklar setleri ya da kendi setin; sesli sohbet, yayıncı modu. Tarayıcıda ya da App Store'dan iPhone ve iPad'de.",
+    "en": "Kimmiş? (Kimmis) is a free online team guessing game for friends. TR Pop, Classic, K-pop, cats and flags sets or your own; voice chat and streamer mode. Play in the browser or on iPhone and iPad from the App Store."
+  },
+  "status": "live",
+  "featured": true,
+  "order": 1,
+  "cover": "../../assets/games/kimmis-kapak.jpg",
+  "screenshots": [
+    "../../assets/games/kimmis-tr-1.jpg",
+    "../../assets/games/kimmis-tr-2.jpg",
+    "../../assets/games/kimmis-tr-3.jpg",
+    "../../assets/games/kimmis-tr-4.jpg",
+    "../../assets/games/kimmis-tr-5.jpg",
+    "../../assets/games/kimmis-tr-6.jpg"
+  ],
+  "screenshotsEn": [
+    "../../assets/games/kimmis-en-1.jpg",
+    "../../assets/games/kimmis-en-2.jpg",
+    "../../assets/games/kimmis-en-3.jpg",
+    "../../assets/games/kimmis-en-4.jpg",
+    "../../assets/games/kimmis-en-5.jpg",
+    "../../assets/games/kimmis-en-6.jpg"
+  ],
+  "coverAlt": {
+    "tr": "Kimmiş? oyununun kapak görseli: soru işaretli kartlar",
+    "en": "Cover art for Kimmiş?: cards with question marks"
+  },
+  "coverColor": "#FF3D8B",
+  "chips": {
+    "tr": [
+      "2–10 kişi",
+      "Online",
+      "Türkçe · English",
+      "Ücretsiz"
+    ],
+    "en": [
+      "2–10 players",
+      "Online",
+      "English · Türkçe",
+      "Free"
+    ]
+  },
+  "googlePlay": "soon",
+  "appStore": "https://apps.apple.com/tr/app/id6839998316",
+  "about": {
+    "tr": [
+      "Kimmiş?, arkadaşlarınla iki takım halinde oynadığın bir tahmin oyunu. Her takım gizli bir kart seçer; sonra sırayla evet/hayır soruları sorarak rakibin kartını bulmaya çalışırsınız. 2 ile 10 kişi arasında oynanır, 1'e 1 de olur.",
+      "Kurulum yok, hesap yok: biri oda kurar, diğerleri 5 haneli kodla ya da davet bağlantısıyla katılır. Oyun Türkçe ve İngilizce; telefonda, tablette ve bilgisayarda tarayıcıdan çalışır. iPhone ve iPad uygulaması App Store'da; Android uygulaması yakında Google Play'de."
+    ],
+    "en": [
+      "Kimmiş? (\"Who is it?\") is a guessing game you play with friends in two teams. Each team picks a hidden card, then you take turns asking yes/no questions to find the other team's card. It works for 2 to 10 players, 1-on-1 included.",
+      "No install, no account: one person opens a room and the others join with a 5-character code or an invite link. The game is in Turkish and English and runs in the browser on phones, tablets and computers. The iPhone and iPad app is on the App Store; the Android app is coming soon to Google Play."
+    ]
+  },
+  "features": {
+    "tr": [
+      {
+        "title": "Hazır setler",
+        "text": "Klasik (gözlüklü mü, şapkalı mı? 24 çizgi karakter), TR Pop, K-pop, İstanbul Kedileri ya da Ülkeler ve Bayraklar: oda sahibi bir set seçer, kartlar dağıtılır."
+      },
+      {
+        "title": "Herkese açık odalar",
+        "text": "Odanı herkese açarsan rastgele oyuncular da katılabilir; \"Biri gelince haber ver\" ile başka sekmedeyken bile haberin olur. Arkadaşın yoksa \"Rastgele oyuna katıl\" ile açık bir odaya girersin."
+      },
+      {
+        "title": "Kendi setini yap",
+        "text": "12–40 kartlık kendi setini fotoğrafla ya da isim ve emojiyle hazırla; dosyaya kaydedip arkadaşlarınla paylaş."
+      },
+      {
+        "title": "Evet / hayır sor",
+        "text": "Takımın anlatıcısı sorar, rakip takım 30 saniye içinde cevaplar; elenen kartları birlikte indirirsiniz. Aklına soru gelmezse 🎲 soru önerisi var."
+      },
+      {
+        "title": "Takımınla konuş",
+        "text": "Herkese ve sadece takıma açık iki sohbet kanalı, isteğe bağlı sesli sohbet. Kimin kimi duyacağını oda sahibi seçer."
+      },
+      {
+        "title": "Tahmin et, maçı kazan",
+        "text": "Emin olunca tahmin edin; turların çoğunu alan takım maçı kazanır. Tur ortasında gelenler izleyici olarak katılır."
+      },
+      {
+        "title": "Yayıncı modu",
+        "text": "Twitch ya da Kick sohbetin oyuna katılır; oda kodu ekranda gizlenir, izleyiciler odaya dalamaz."
+      }
+    ],
+    "en": [
+      {
+        "title": "Ready-made sets",
+        "text": "Classic (glasses? a hat? 24 cartoon characters), TR Pop, K-pop, Istanbul Cats or Countries and Flags: the host picks a set and the cards are dealt."
+      },
+      {
+        "title": "Public rooms",
+        "text": "Open your room to everyone and random players can join; \"Notify me when someone joins\" alerts you even from another tab. No friends around? Tap \"Join a random game\" to drop into an open room."
+      },
+      {
+        "title": "Make your own set",
+        "text": "Build a 12–40 card set with photos or names and emoji, save it to a file and share it with friends."
+      },
+      {
+        "title": "Ask yes / no",
+        "text": "Your narrator asks, the other team has 30 seconds to answer, and you flip down the cards you rule out. Stuck? Tap 🎲 for a question idea."
+      },
+      {
+        "title": "Talk with your team",
+        "text": "Two chat channels, everyone and team only, plus optional voice chat. The host decides who hears whom."
+      },
+      {
+        "title": "Guess and win the match",
+        "text": "Guess when you are sure; the team that wins the most rounds wins the match. Late arrivals join as spectators."
+      },
+      {
+        "title": "Streamer mode",
+        "text": "Your Twitch or Kick chat joins the game, and the room code is hidden on screen so viewers can't jump into the room."
+      }
+    ]
+  },
+  "players": {
+    "tr": "2–10 oyuncu, online",
+    "en": "2–10 players, online"
+  },
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "price": {
+    "tr": "Ücretsiz",
+    "en": "Free"
+  },
+  "devices": {
+    "tr": "Telefon, tablet ve bilgisayar (tarayıcı); iPhone ve iPad uygulaması; Android yakında",
+    "en": "Phone, tablet and computer (browser); iPhone and iPad app; Android coming soon"
+  }
+}

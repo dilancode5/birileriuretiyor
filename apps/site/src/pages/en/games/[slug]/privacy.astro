@@ -1,0 +1,22 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import Privacy from '../../../../views/Privacy.astro';
+import { gamePath, gamePrivacyPath } from '../../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const games = await getCollection('games');
+  const paths = [];
+  for (const game of games) {
+    const entry = await getEntry('privacy', `${game.id}/en`);
+    if (entry) paths.push({ params: { slug: game.id }, props: { game, entry } });
+  }
+  return paths;
+}
+const { game, entry } = Astro.props;
+const lang = 'en';
+---
+<Base lang={lang} page="games" alt={{ tr: gamePrivacyPath('tr', game.id), en: gamePrivacyPath('en', game.id) }}
+      title={entry.data.title} description={entry.data.title}>
+  <Privacy entry={entry} lang={lang} back={{ href: gamePath(lang, game.id), label: game.data.name }} />
+</Base>

@@ -1,0 +1,4 @@
+/* BU yazı tipleri — kendi sunucumuzdan (Google'a istek yok). Türkçe karakterler latin-ext alt kümesinde. */
+@import "@fontsource-variable/archivo/standard.css";        /* genişlik + kalınlık eksenleri */
+@import "@fontsource-variable/archivo/standard-italic.css"; /* başlıklar: eğik, geniş */
+@import "@fontsource-variable/inter/index.css";             /* gövde metni */

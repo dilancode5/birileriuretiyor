@@ -1,0 +1,49 @@
+---
+// Açık/koyu tema düğmesi. Seçim yoksa cihaz ayarını takip eder; seçim localStorage'da saklanır.
+// <head> içine ThemeScript'i de koyun ki sayfa yanlış temada parlamasın.
+interface Props { labelLight?: string; labelDark?: string }
+const { labelLight = 'Açık temaya geç', labelDark = 'Koyu temaya geç' } = Astro.props;
+---
+<button type="button" class="bu-theme-toggle" data-label-light={labelLight} data-label-dark={labelDark} aria-label={labelDark}>
+  <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+  <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+</button>
+
+<script>
+  const isDark = () =>
+    document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches;
+
+  function sync(btn: HTMLElement) {
+    btn.setAttribute('aria-label', isDark() ? btn.dataset.labelLight! : btn.dataset.labelDark!);
+  }
+
+  document.querySelectorAll<HTMLElement>('.bu-theme-toggle').forEach((btn) => {
+    sync(btn);
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('bu-theme', next); } catch {}
+      sync(btn);
+    });
+  });
+</script>
+
+<style>
+  .bu-theme-toggle {
+    display: inline-grid; place-items: center; width: 40px; height: 40px;
+    border-radius: 999px; border: 1px solid var(--bu-line);
+    background: var(--bu-surface); color: var(--bu-fg); cursor: pointer;
+  }
+  .bu-theme-toggle:hover { color: var(--bu-accent); }
+  .bu-theme-toggle:focus-visible { outline: 2px solid var(--bu-accent); outline-offset: 2px; }
+  /* Koyu temadayken güneşi göster (açığa geç), açıktayken ayı */
+  .sun { display: none; }
+  :global(:root[data-theme="dark"]) .sun { display: block; }
+  :global(:root[data-theme="dark"]) .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .sun { display: block; }
+    :global(:root:not([data-theme="light"])) .moon { display: none; }
+  }
+</style>

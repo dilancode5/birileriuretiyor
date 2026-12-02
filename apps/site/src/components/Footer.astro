@@ -1,0 +1,49 @@
+---
+import { contact } from '../config';
+import { type Lang, type PageKey, path, t } from '../i18n/ui';
+
+interface Props { lang: Lang; page?: PageKey }
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+const nav: PageKey[] = ['games', 'about', 'contact'];
+---
+<footer class="site-footer">
+  <div class="container grid">
+    <div class="brand">
+      <span class="name bu-display">birileri üretiyor</span>
+      <p class="tag">{t(lang, 'site.tagline')}</p>
+    </div>
+    <nav aria-label={lang === 'tr' ? 'Alt menü' : 'Footer menu'}>
+      {nav.map((key) => <a href={path(lang, key)}>{t(lang, `nav.${key}`)}</a>)}
+    </nav>
+    <div class="social">
+      <a href={contact.instagram.url} rel="me noopener" target="_blank">Instagram <span>{contact.instagram.handle}</span></a>
+      <a href={contact.tiktok.url} rel="me noopener" target="_blank">TikTok <span>{contact.tiktok.handle}</span></a>
+      {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+    </div>
+  </div>
+  <div class="container legal">
+    <small>© {year} BU · birileriuretiyor. {t(lang, 'footer.rights')}</small>
+    <a href={path(lang, 'press')}>{t(lang, 'nav.press')}</a>
+    <a href={path(lang, 'privacy')}>{t(lang, 'nav.privacy')}</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 96px; padding-block: 56px 28px; background: var(--bu-chrome); color: var(--bu-chrome-fg); border-top: 1px solid var(--bu-chrome-line);
+    --bu-accent: var(--bu-hot);
+  }
+  .grid { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 32px; }
+  .name { font-size: 1.6rem; color: var(--bu-chrome-fg); }
+  .tag { color: var(--bu-chrome-muted); margin-top: 6px; }
+  nav, .social { display: grid; gap: 0; align-content: start; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--bu-chrome-fg); text-decoration: none; font-weight: 500; }
+  a:hover { color: var(--bu-accent); }
+  .social span { color: var(--bu-chrome-muted); font-weight: 400; margin-left: 4px; }
+  .legal { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--bu-chrome-line); color: var(--bu-chrome-muted); display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+  .legal a { color: var(--bu-chrome-muted); font-weight: 400; font-size: .875rem; }
+  .legal a:hover { color: var(--bu-accent); }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } .brand { grid-column: 1 / -1; } }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+</style>

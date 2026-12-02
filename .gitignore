@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.DS_Store
+.env*
+
+# Her oyun kendi git deposu olan bağımsız bir proje; ana depoya dahil edilmez.
+games/*/
+
+# macOS klasör simgesi
+Icon?

@@ -1,0 +1,9 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Privacy from '../../views/Privacy.astro';
+const entry = (await getEntry('privacy', 'site/en'))!;
+---
+<Base lang="en" page="privacy" title={entry.data.title}>
+  <Privacy entry={entry} lang="en" />
+</Base>

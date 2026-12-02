@@ -1,0 +1,104 @@
+/*
+ * BU ortak tasarım değişkenleri — ana site ve tüm oyun alt siteleri bunu kullanır.
+ * Renkler logodan ölçüldü. Tema: cihaz ayarını takip eder; kullanıcı düğmeyle
+ * seçerse <html data-theme="light|dark"> bunu ezer.
+ * Fontlar: fonts.css (Archivo + Inter).
+ */
+:root {
+  /* Marka renkleri (temadan bağımsız) */
+  --bu-plum: #5e1139;
+  --bu-magenta: #a81a60;
+  --bu-raspberry: #e22150;
+  --bu-pink: #fd457f;
+  --bu-blush: #fcf4f5;
+  --bu-night: #140810;
+  --bu-gradient: linear-gradient(115deg, #e22150 0%, #5e1139 35%, #a81a60 70%, #fd457f 100%);
+
+  /* Koyu çerçeve: header ve footer, iki temada da */
+  --bu-chrome: #140810;
+  --bu-chrome-fg: #f8e9ef;
+  --bu-chrome-muted: #d3b4c3;   /* #140810 üstünde 10:1 */
+  --bu-chrome-line: #3a1a2b;
+  --bu-hot: #ff4f9a;            /* açık pembe: header butonu, aktif menü çizgisi */
+
+  /* Açık tema (varsayılan) */
+  --bu-bg: #fdf2f3;
+  --bu-surface: #ffffff;
+  --bu-fg: #2a0a1c;
+  --bu-heading: #5e1139;
+  --bu-muted: #7a5a69;
+  --bu-line: #ecd9e0;
+  --bu-accent: #a81a60;     /* bağlantı, buton — pudra üstünde 6.5:1 */
+  --bu-accent-fg: #ffffff;  /* buton yazısı — magenta üstünde 7.0:1 */
+  /* Oyunlar sayfası paleti */
+  --bu-ink: #4a0d2e;        /* bordo metin — zeminde 13:1 */
+  --bu-ink-2: #6b3a52;      /* ikincil metin — zeminde 8:1 */
+  --bu-rose: #b0185f;       /* vurgu, dolu buton — beyaz yazıyla 6.6:1 */
+  --bu-rose-fg: #ffffff;
+  --bu-card: #ffffff;
+  --bu-border: #f2d5df;
+  --bu-border-strong: #e7bfd0;
+  --bu-card-shadow: 0 1px 0 #f2d5df, 0 18px 40px rgba(74, 13, 46, .08);
+  --bu-ok-bg: #ddf5ea;
+  --bu-ok-fg: #0e6b45;      /* #ddf5ea üstünde 5.9:1 */
+
+  /* Yazı */
+  --bu-font-display: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --bu-font-body: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bu-radius: 12px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bu-bg: #140810;
+    --bu-surface: #1f0e18;
+    --bu-fg: #f8e9ef;
+    --bu-heading: #f8e9ef;
+    --bu-muted: #b897a7;
+    --bu-line: #3a1a2b;
+    --bu-accent: #fd457f;   /* gece mürdümü üstünde 5.9:1 */
+    --bu-accent-fg: #140810;
+    --bu-ink: #f8e9ef;
+    --bu-ink-2: #c9a7b8;
+    --bu-rose: #ff4f9a;
+    --bu-rose-fg: #140810;
+    --bu-card: #1f0e18;
+    --bu-border: #3a1a2b;
+    --bu-border-strong: #57283f;
+    --bu-card-shadow: 0 1px 0 #3a1a2b, 0 18px 40px rgba(0, 0, 0, .35);
+    --bu-ok-bg: #0f3325;
+    --bu-ok-fg: #8fe6bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bu-bg: #140810;
+  --bu-surface: #1f0e18;
+  --bu-fg: #f8e9ef;
+  --bu-heading: #f8e9ef;
+  --bu-muted: #b897a7;
+  --bu-line: #3a1a2b;
+  --bu-accent: #fd457f;
+  --bu-accent-fg: #140810;
+  --bu-ink: #f8e9ef;
+  --bu-ink-2: #c9a7b8;
+  --bu-rose: #ff4f9a;
+  --bu-rose-fg: #140810;
+  --bu-card: #1f0e18;
+  --bu-border: #3a1a2b;
+  --bu-border-strong: #57283f;
+  --bu-card-shadow: 0 1px 0 #3a1a2b, 0 18px 40px rgba(0, 0, 0, .35);
+  --bu-ok-bg: #0f3325;
+  --bu-ok-fg: #8fe6bf;
+  color-scheme: dark;
+}
+
+/* Başlık stili: logonun eğik, geniş hareketi */
+.bu-display {
+  font-family: var(--bu-font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 115%;
+  letter-spacing: -0.01em;
+}

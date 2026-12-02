@@ -1,0 +1,22 @@
+---
+// Apple'ın resmi "App Store'dan İndirin / Download on the App Store" rozeti.
+// Bağlantıdaki ülke kodu sayfa diline göre seçilir (tr → Türkiye mağazası, en → ABD mağazası).
+import { type Lang, t } from '../i18n/ui';
+
+interface Props { url: string; lang: Lang; height?: number }
+const { url, lang, height = 40 } = Astro.props;
+const href = url.replace(/apps\.apple\.com\/[a-z]{2}\//, `apps.apple.com/${lang === 'tr' ? 'tr' : 'us'}/`);
+const src = lang === 'tr' ? '/badges/appstore-tr.svg' : '/badges/appstore-en.svg';
+const alt = lang === 'tr' ? "App Store'dan İndirin" : 'Download on the App Store';
+const width = Math.round(height * (lang === 'tr' ? 151.29 : 119.66) / 40);
+---
+<a class="appstore-badge" href={href} target="_blank" rel="noopener">
+  <img src={src} alt={alt} width={width} height={height} />
+  <span class="sr-only"> ({t(lang, 'game.newTab')})</span>
+</a>
+
+<style>
+  .appstore-badge { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; }
+  .appstore-badge img { display: block; height: auto; }
+  .appstore-badge:hover img { opacity: .85; }
+</style>

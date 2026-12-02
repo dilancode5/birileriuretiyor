@@ -1,0 +1,164 @@
+---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { contact } from '../config';
+import { type Lang, gamePath, t } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const games = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
+const zip = '/press/bu-basin-kiti.zip';
+// build, apps/site klasöründen çalışır (npm -w); public/ içindeki ZIP'in boyutu
+const zipMb = (statSync(join(process.cwd(), 'public', zip)).size / 1024 / 1024)
+  .toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-GB', { maximumFractionDigits: 1 });
+
+const logos = [
+  { key: 'press.logo.color', png: 'bu-logo.png', svg: 'bu-logo.svg', bg: '#fcf4f5', border: true },
+  { key: 'press.logo.dark', png: 'bu-logo-koyu-zemin.png', svg: null, bg: '#140810' },
+  { key: 'press.logo.white', png: 'bu-logo-beyaz.png', svg: 'bu-logo-beyaz.svg', bg: '#a81a60' },
+  { key: 'press.logo.black', png: 'bu-logo-siyah.png', svg: 'bu-logo-siyah.svg', bg: '#ffffff', border: true },
+  { key: 'press.logo.icon', png: 'bu-ikon-1024.png', svg: null, bg: '#fcf4f5', border: true, icon: true },
+] as const;
+
+const colors = [
+  ['Mürdüm', 'Plum', '#5E1139'],
+  ['Magenta', 'Magenta', '#A81A60'],
+  ['Ahududu', 'Raspberry', '#E22150'],
+  ['Neon pembe', 'Neon pink', '#FD457F'],
+  ['Pudra', 'Blush', '#FCF4F5'],
+  ['Gece mürdümü', 'Night plum', '#140810'],
+] as const;
+---
+<div class="container page">
+  <header class="intro">
+    <h1 class="bu-display">{t(lang, 'press.title')}</h1>
+    <p class="lede">{t(lang, 'press.lede')}</p>
+    <div class="dl">
+      <a class="btn btn-primary" href={zip} download>{t(lang, 'press.download')} ↓</a>
+      <span>{t(lang, 'press.download.note')} · {zipMb} MB</span>
+    </div>
+  </header>
+
+  <section class="about">
+    <div class="prose">
+      <h2 class="bu-display">{t(lang, 'press.about')}</h2>
+      <p>{t(lang, 'press.about.text')}</p>
+    </div>
+    <aside class="facts" aria-label={t(lang, 'press.facts')}>
+      <h2 class="facts-title">{t(lang, 'press.facts')}</h2>
+      <dl>
+        <div><dt>{t(lang, 'press.facts.name')}</dt><dd>BU · birileriuretiyor</dd></div>
+        <div><dt>{t(lang, 'press.facts.web')}</dt><dd><a href={new URL('/', Astro.site).href}>{new URL(Astro.site!).host}</a></dd></div>
+        <div><dt>{t(lang, 'press.facts.contact')}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
+        <div><dt>{t(lang, 'press.facts.social')}</dt><dd>
+          <a href={contact.instagram.url} rel="noopener" target="_blank">Instagram</a>{' · '}
+          <a href={contact.tiktok.url} rel="noopener" target="_blank">TikTok</a>{' · '}{contact.instagram.handle}
+        </dd></div>
+        <div><dt>{t(lang, 'press.facts.games')}</dt><dd>{games.map((g) => g.data.name).join(', ')}</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="block">
+    <h2 class="bu-display">{t(lang, 'press.logos')}</h2>
+    <p class="note">{t(lang, 'press.logos.note')}</p>
+    <ul class="logos">
+      {logos.map((l) => (
+        <li>
+          <div class:list={['swatch', { border: 'border' in l && l.border, icon: 'icon' in l && l.icon }]} style={`background:${l.bg}`}>
+            <img src={`/press/${l.png}`} alt="" loading="lazy" width="200" height={'icon' in l && l.icon ? 200 : 140} />
+          </div>
+          <span class="lname">{t(lang, l.key)}</span>
+          <span class="links">
+            <a href={`/press/${l.png}`} download>PNG</a>
+            {l.svg && <a href={`/press/${l.svg}`} download>SVG</a>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 class="bu-display">{t(lang, 'press.colors')}</h2>
+    <ul class="colors">
+      {colors.map(([tr, en, hex]) => (
+        <li>
+          <span class="chip" style={`background:${hex}`}></span>
+          <span class="cname">{lang === 'tr' ? tr : en}</span>
+          <code>{hex}</code>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 class="bu-display">{t(lang, 'press.games')}</h2>
+    <ul class="games">
+      {games.map((g) => (
+        <li>
+          {g.data.cover && <a href={gamePath(lang, g.id)} tabindex="-1" aria-hidden="true"><Image src={g.data.cover} alt="" width={320} densities={[1, 2]} /></a>}
+          <div>
+            <span class="eyebrow">{g.data.genre[lang]}</span>
+            <h3><a href={gamePath(lang, g.id)}>{g.data.name}</a></h3>
+            <p>{g.data.tagline[lang]}</p>
+            <span class="meta">{g.data.screenshots.length} {t(lang, 'press.games.shots')} · {t(lang, g.data.status === 'live' ? 'game.status.live' : 'game.status.soon')}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .page { display: grid; gap: clamp(56px, 8vw, 88px); padding-block: clamp(48px, 8vw, 88px) 0; }
+  .intro { display: grid; gap: 16px; }
+  h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; }
+  .lede { color: var(--bu-muted); font-size: 1.15rem; max-width: 56ch; }
+  .dl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 8px; }
+  .dl span { color: var(--bu-muted); font-size: .9rem; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.05; }
+
+  .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .prose { display: grid; gap: 16px; min-width: 0; }
+  .prose p { font-size: 1.08rem; color: var(--bu-muted); max-width: 62ch; }
+  .facts { background: var(--bu-surface); border: 1px solid var(--bu-line); border-radius: var(--bu-radius); padding: 24px; min-width: 0; }
+  .facts-title { font-family: var(--bu-font-body); font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--bu-muted); margin-bottom: 8px; }
+  dl { margin: 0; display: grid; }
+  dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--bu-line); }
+  dl div:first-child { border-top: 0; }
+  dt { color: var(--bu-muted); font-size: .9rem; }
+  dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+
+  .block { display: grid; gap: 20px; }
+  .note { color: var(--bu-muted); max-width: 62ch; }
+  .logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 16px; }
+  .logos li { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .swatch { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: var(--bu-radius); overflow: hidden; }
+  .swatch { box-shadow: inset 0 0 0 1px var(--bu-line); }
+  .swatch img { position: absolute; inset: 18%; width: 64%; height: 64%; object-fit: contain; }
+  .swatch.icon img { inset: 16% auto; left: 50%; transform: translateX(-50%); width: auto; height: 68%; aspect-ratio: 1; border-radius: 22%; }
+  .lname { font-weight: 600; font-size: .95rem; }
+  .links { display: flex; gap: 14px; font-size: .9rem; font-weight: 600; }
+  .links a { text-decoration: none; }
+
+  .colors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 16px; }
+  .colors li { display: grid; gap: 4px; }
+  .chip { height: 72px; border-radius: var(--bu-radius); box-shadow: inset 0 0 0 1px var(--bu-line); }
+  .cname { font-weight: 600; font-size: .95rem; }
+  code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--bu-muted); font-size: .85rem; }
+
+  .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .games li { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; padding: 16px; border-radius: var(--bu-radius); border: 1px solid var(--bu-line); background: var(--bu-surface); }
+  .games li > div { display: grid; gap: 6px; min-width: 0; }
+  .games :global(img) { display: block; width: 100%; height: auto; border-radius: calc(var(--bu-radius) - 4px); }
+  .games h3 { font-family: var(--bu-font-display); font-style: italic; font-weight: 800; font-size: 1.35rem; }
+  .games h3 a { color: inherit; text-decoration: none; }
+  .games h3 a:hover { color: var(--bu-accent); }
+  .games p { color: var(--bu-muted); font-size: .95rem; max-width: 62ch; }
+  .meta { font-size: .85rem; color: var(--bu-muted); }
+  @media (max-width: 640px) { .games li { grid-template-columns: 1fr; } }
+</style>

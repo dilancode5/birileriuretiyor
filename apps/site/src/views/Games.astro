@@ -1,0 +1,272 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import { contact, gameUrl } from '../config';
+import { type Lang, gamePath, t } from '../i18n/ui';
+import AppStoreBadge from '../components/AppStoreBadge.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const games = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
+const live = games.filter((g) => g.data.status === 'live');
+const soon = games.filter((g) => g.data.status === 'soon');
+
+// Kapaklar: src/assets/covers/<slug>.webp (16:10, 1200×750).
+const coverFiles = import.meta.glob<ImageMetadata>('../assets/covers/*.{webp,jpg,jpeg,png}', { eager: true, import: 'default' });
+const coverFile = (slug: string) =>
+  Object.entries(coverFiles).find(([f]) => f.replace(/^.*\//, '').replace(/\.\w+$/, '') === slug)?.[1];
+// Önce covers/ klasöründeki yeni kapak, yoksa oyunun mevcut kapağı (JSON'daki cover), o da yoksa yer tutucu
+const coverOf = (slug: string) => coverFile(slug) ?? games.find((g) => g.id === slug)?.data.cover;
+
+// Yer tutucuda yazı rengi: açık zeminde koyu, koyu zeminde beyaz (kontrast için)
+const textOn = (hex = '#5e1139') => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#140810' : '#ffffff';
+};
+
+// Alt metin: coverAlt yeni kapağı anlatır; eski kapak kullanılıyorsa genel metin
+const altOf = (g: CollectionEntry<'games'>) =>
+  (coverFile(g.id) && g.data.coverAlt?.[lang]) || `${g.data.name} ${t(lang, 'game.screenshot')}`;
+const playUrl = (g: CollectionEntry<'games'>) => g.data.url ?? gameUrl(g.id);
+const pageUrl = (g: CollectionEntry<'games'>) => new URL(gamePath(lang, g.id), Astro.site).href;
+
+// Arama motorları için: yayındaki oyunlar VideoGame olarak
+const jsonLd = await Promise.all(live.map(async (g) => {
+  const cover = coverOf(g.id);
+  const image = cover && new URL((await getImage({ src: cover, width: 1200, format: 'jpg' })).src, Astro.site).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: g.data.name,
+    description: g.data.tagline[lang],
+    genre: g.data.genre[lang],
+    url: pageUrl(g),
+    ...(image && { image }),
+    inLanguage: g.data.languages,
+    gamePlatform: ['Web browser', g.data.appStore && g.data.appStore !== 'soon' && 'iOS', g.data.googlePlay && g.data.googlePlay !== 'soon' && 'Android'].filter(Boolean),
+    applicationCategory: 'Game',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'TRY', availability: 'https://schema.org/InStock', url: playUrl(g) },
+    publisher: { '@type': 'Organization', name: 'BU · birileriuretiyor', url: new URL('/', Astro.site).href },
+  };
+}));
+---
+{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+
+<div class="games-page">
+  <header class="container intro">
+    <h1 class="bu-display">{t(lang, 'games.title')}</h1>
+    <p>{t(lang, 'games.lede')}</p>
+  </header>
+
+  {live.length > 0 && (
+    <section class="container featured" aria-label={t(lang, 'games.liveNow')}>
+      {live.map((g) => {
+        const cover = coverOf(g.id);
+        return (
+          <article class="feature">
+            <a class="cover" href={gamePath(lang, g.id)} tabindex="-1">
+              {cover
+                ? <Image src={cover} alt={altOf(g)} widths={[600, 900, 1200, 1600]} sizes="(min-width: 1100px) 720px, 100vw" loading="eager" />
+                : <span class="placeholder" role="img" aria-label={`${g.data.name}: ${t(lang, 'games.cover.placeholder')}`}
+                    style={`--ph:${g.data.coverColor ?? '#5e1139'};--ph-fg:${textOn(g.data.coverColor)}`}>
+                    <span class="ph-name bu-display" aria-hidden="true">{g.data.name}</span>
+                  </span>}
+            </a>
+            <div class="feature-body">
+              <span class="badge-live">{t(lang, 'games.liveNow')}</span>
+              <h2 class="bu-display">{g.data.name}</h2>
+              <p class="desc">{g.data.tagline[lang]}</p>
+              {g.data.chips && (
+                <ul class="chips">{g.data.chips[lang].map((c) => <li>{c}</li>)}</ul>
+              )}
+              {(g.data.googlePlay === 'soon' || g.data.appStore === 'soon') && (
+                <ul class="stores-soon">
+                  {g.data.googlePlay === 'soon' && <li>{t(lang, 'game.googlePlay')} · {t(lang, 'game.soon').toLowerCase()}</li>}
+                  {g.data.appStore === 'soon' && <li>{t(lang, 'game.appStore')} · {t(lang, 'game.soon').toLowerCase()}</li>}
+                </ul>
+              )}
+              {g.data.appStore && g.data.appStore !== 'soon' && <AppStoreBadge url={g.data.appStore} lang={lang} height={40} />}
+              <div class="actions">
+                {g.data.web && (
+                  <a class="b b-fill" href={playUrl(g)} target="_blank" rel="noopener">
+                    {t(lang, 'game.play')} <span aria-hidden="true">↗</span><span class="sr-only"> ({t(lang, 'game.newTab')})</span>
+                  </a>
+                )}
+                <button type="button" class="b b-line" data-share data-url={playUrl(g)} data-title={g.data.name} data-text={t(lang, 'games.share.text')}>
+                  {t(lang, 'games.share')}
+                </button>
+                <a class="b-text" href={gamePath(lang, g.id)}>{t(lang, 'game.page')} <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  )}
+
+  {soon.length > 0 && (
+    <section class="container soon" aria-labelledby="soon-title">
+      <div class="soon-head">
+        <h2 id="soon-title" class="bu-display">{t(lang, 'games.soon.title')}</h2>
+        <p>{t(lang, 'games.soon.lede')}</p>
+      </div>
+      <div class="soon-grid">
+        {soon.map((g) => {
+          const cover = coverOf(g.id);
+          return (
+            <article class="soon-card">
+              <a class="cover" href={gamePath(lang, g.id)} tabindex="-1">
+                {cover
+                  ? <Image src={cover} alt={altOf(g)} widths={[600, 900]} sizes="(max-width: 900px) 100vw, 600px" />
+                  : <span class="placeholder" role="img" aria-label={`${g.data.name}: ${t(lang, 'games.cover.placeholder')}`}
+                      style={`--ph:${g.data.coverColor ?? '#5e1139'};--ph-fg:${textOn(g.data.coverColor)}`}>
+                      <span class="ph-name bu-display" aria-hidden="true">{g.data.name}</span>
+                    </span>}
+              </a>
+              <div class="soon-body">
+                <h3 class="bu-display"><a href={gamePath(lang, g.id)}>{g.data.name}</a></h3>
+                <p class="desc">{g.data.tagline[lang]}</p>
+                {(g.data.googlePlay === 'soon' || g.data.appStore === 'soon') && (
+                  <ul class="stores-soon">
+                    {g.data.googlePlay === 'soon' && <li>{t(lang, 'game.googlePlay')} · {t(lang, 'game.soon').toLowerCase()}</li>}
+                    {g.data.appStore === 'soon' && <li>{t(lang, 'game.appStore')} · {t(lang, 'game.soon').toLowerCase()}</li>}
+                  </ul>
+                )}
+                {/* Haber ver: çıkış duyuruları Instagram'dan yapılır (e-posta toplanmaz) */}
+                <div class="notify">
+                  <p class="notify-label">{t(lang, g.data.googlePlay === 'soon' && g.data.appStore === 'soon' ? 'games.notify.labelStores' : g.data.googlePlay === 'soon' ? 'games.notify.labelPlay' : 'games.notify.label')}</p>
+                  <p class="notify-hint">{t(lang, 'games.notify.hint')}</p>
+                  <a class="b b-ink" href={contact.instagram.url} target="_blank" rel="noopener">
+                    {t(lang, 'games.notify.follow')} <span aria-hidden="true">↗</span><span class="sr-only"> ({contact.instagram.handle}, {t(lang, 'game.newTab')})</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <div class="toast" role="status" aria-live="polite" data-copied={t(lang, 'games.share.copied')} data-failed={t(lang, 'games.share.failed')}></div>
+</div>
+
+<script>
+  const toast = document.querySelector<HTMLElement>('.games-page .toast');
+  let timer: number | undefined;
+  const show = (msg: string) => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove('on'), 2600);
+  };
+
+  // "Arkadaşına gönder": paylaşım menüsü varsa onu aç, yoksa linki panoya kopyala
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const { url = location.href, title, text } = btn.dataset;
+      if (navigator.share) {
+        try { await navigator.share({ title, text, url }); return; }
+        catch (e) { if ((e as DOMException).name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(url); show(toast?.dataset.copied ?? ''); }
+      catch { show(toast?.dataset.failed ?? ''); }
+    });
+  });
+
+</script>
+
+<style>
+  .games-page { padding-top: clamp(40px, 7vw, 80px); display: grid; gap: clamp(48px, 7vw, 80px); }
+  .games-page .container { max-width: 1248px; }
+  .games-page :global(.bu-display) { font-stretch: 125%; }
+  h1, h2, h3 { color: var(--bu-ink); }
+
+  .intro { display: grid; gap: 14px; }
+  .intro h1 { font-size: clamp(48px, 7vw, 88px); line-height: .95; }
+  .intro p { color: var(--bu-ink-2); font-size: clamp(1.05rem, 2vw, 1.25rem); max-width: 52ch; }
+
+  /* Kartlar */
+  .feature, .soon-card {
+    background: var(--bu-card); border: 1px solid var(--bu-border); border-radius: 28px;
+    box-shadow: var(--bu-card-shadow); overflow: hidden;
+  }
+  .cover { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bu-border); text-decoration: none; }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .placeholder {
+    display: grid; place-items: end start; width: 100%; height: 100%; padding: clamp(16px, 3vw, 28px);
+    background: var(--ph); color: var(--ph-fg);
+    background-image: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .18), transparent 60%);
+  }
+  .ph-name { font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1; }
+
+  .featured { display: grid; gap: 24px; }
+  .feature { display: grid; grid-template-columns: 1fr; }
+  .feature .cover { aspect-ratio: auto; min-height: 100%; }
+  .feature .cover :global(img), .feature .placeholder { aspect-ratio: 16 / 10; height: 100%; }
+  .feature .cover :global(img) { object-position: left center; } /* kırpma gerekirse yazının olduğu sol taraf korunur */
+  /* İki sütun yalnızca geniş ekranda: daha darda görsel yazı sütununun boyuna uymak için fazla kırpılıyordu */
+  @media (min-width: 1100px) { .feature { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+  .feature-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(24px, 3vw, 36px); align-self: center; }
+  .badge-live {
+    font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: 6px 12px; border-radius: 999px; background: var(--bu-ok-bg); color: var(--bu-ok-fg);
+  }
+  .feature h2 { font-size: clamp(36px, 5vw, 48px); line-height: 1; }
+  .desc { color: var(--bu-ink-2); font-size: 1.05rem; max-width: 52ch; }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li {
+    font-size: .88rem; font-weight: 600; color: var(--bu-ink); padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--bu-border-strong); background: var(--bu-bg);
+  }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 4px; }
+
+  /* Butonlar */
+  .b {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+    border-radius: 999px; font: inherit; font-weight: 700; font-size: .95rem; text-decoration: none; cursor: pointer;
+    border: 1.5px solid transparent; transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
+  }
+  .b:hover { transform: translateY(-1px); }
+  .b-fill { background: var(--bu-rose); color: var(--bu-rose-fg); }
+  .b-line { background: transparent; color: var(--bu-ink); border-color: var(--bu-border-strong); }
+  .b-line:hover { border-color: var(--bu-rose); color: var(--bu-rose); }
+  .b-ink { background: var(--bu-ink); color: var(--bu-card); }
+  .b-text { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--bu-rose); text-decoration: none; }
+  .b-text:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .b { transition: none; } .b:hover { transform: none; } }
+
+  /* Yakında */
+  .soon { display: grid; gap: 28px; }
+  .soon-head { display: grid; gap: 8px; }
+  .soon-head h2 { font-size: clamp(32px, 4.5vw, 48px); line-height: 1; }
+  .soon-head p { color: var(--bu-ink-2); font-size: 1.1rem; }
+  /* auto-fill: tek oyun kaldığında kart bütün genişliğe yayılmasın */
+  .soon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+  .stores-soon { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stores-soon li { font-size: .85rem; font-weight: 600; color: var(--bu-ink-2); padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--bu-border-strong); }
+  .soon-card { display: grid; grid-template-rows: auto 1fr; }
+  .soon-body { display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 3vw, 32px); }
+  .soon-body h3 { font-size: clamp(26px, 3vw, 32px); line-height: 1.05; }
+  .soon-body h3 a { color: inherit; text-decoration: none; }
+  .soon-body h3 a:hover { color: var(--bu-rose); }
+
+  .notify { display: grid; gap: 8px; justify-items: start; margin-top: auto; padding-top: 12px; }
+  .notify-label { font-weight: 600; color: var(--bu-ink); font-size: .95rem; }
+  .notify-hint { color: var(--bu-ink-2); font-size: .9rem; }
+
+  /* Bildirim */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--bu-chrome); color: var(--bu-chrome-fg); padding: 12px 20px; border-radius: 999px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(20, 8, 16, .3); transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast:empty { display: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>

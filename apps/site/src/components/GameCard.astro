@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { contact, gameUrl } from '../config';
+import { type Lang, gamePath, t } from '../i18n/ui';
+import AppStoreBadge from './AppStoreBadge.astro';
+
+interface Props { game: CollectionEntry<'games'>; lang: Lang }
+const { game, lang } = Astro.props;
+const g = game.data;
+const live = g.status === 'live';
+const url = g.url ?? gameUrl(game.id);
+const [c1, c2] = g.colors ?? ['#5e1139', '#fd457f'];
+const page = gamePath(lang, game.id);
+const storeLink = (v?: string) => (v && v !== 'soon' ? v : undefined);
+---
+<article class="card">
+  <a class="cover" href={page} tabindex="-1" aria-hidden="true"
+     style={`--c1:${c1};--c2:${c2}`}>
+    {g.cover
+      ? <Image src={g.cover} alt="" widths={[400, 800]} sizes="(max-width: 640px) 100vw, 360px" />
+      : <span class="cover-name bu-display">{g.name}</span>}
+    <span class="badges">
+      {!live && <span class="badge soon">{t(lang, 'game.soon')}</span>}
+      {g.sample && <span class="badge sample">{t(lang, 'game.sample')}</span>}
+    </span>
+  </a>
+  <div class="body">
+    <span class="genre">{g.genre[lang]}</span>
+    <h3>
+      <a href={page}>{g.name}</a>
+    </h3>
+    <p>{g.tagline[lang]}</p>
+    {(g.googlePlay || g.appStore) && (
+      <div class="stores">
+      {g.googlePlay && (
+        storeLink(g.googlePlay)
+          ? <a class="store" href={storeLink(g.googlePlay)} rel="noopener" target="_blank">{t(lang, 'game.googlePlay')}</a>
+          : <span class="store pending">{t(lang, 'game.googlePlay')} · {t(lang, 'game.soon').toLowerCase()}</span>
+      )}
+      {g.appStore && (
+        storeLink(g.appStore)
+          ? <AppStoreBadge url={storeLink(g.appStore)!} lang={lang} height={32} />
+          : <span class="store pending">{t(lang, 'game.appStore')} · {t(lang, 'game.soon').toLowerCase()}</span>
+      )}
+      </div>
+    )}
+    <div class="actions">
+      {live && g.web && <a class="btn btn-primary play" href={url} target="_blank" rel="noopener">{t(lang, 'game.play')} <span aria-hidden="true">↗</span><span class="sr-only"> ({t(lang, 'game.newTab')})</span></a>}
+      {!live && <a class="btn btn-ghost play" href={contact.instagram.url} target="_blank" rel="noopener">{t(lang, 'game.notify')}<span class="sr-only"> (Instagram, {t(lang, 'game.newTab')})</span></a>}
+      <a class="details" href={page}>{t(lang, 'game.page')} →</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: grid; grid-template-rows: auto 1fr; border-radius: var(--bu-radius); overflow: hidden;
+    background: var(--bu-surface); border: 1px solid var(--bu-line);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px); border-color: color-mix(in srgb, var(--bu-accent) 45%, var(--bu-line));
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--bu-accent) 55%, transparent);
+  }
+  .cover :global(img) { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .card:hover .cover :global(img) { transform: scale(1.05); }
+  /* kapağın üstünden geçen ışık */
+  .cover::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+    transform: translateX(-100%); transition: transform .7s ease;
+  }
+  .card:hover .cover::after { transform: translateX(100%); }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card:hover, .cover :global(img), .cover::after { transition: none; transform: none; }
+    .cover::after { display: none; }
+  }
+
+  .cover {
+    position: relative; display: grid; place-items: end start; aspect-ratio: 16 / 10; max-width: 100%;
+    background: linear-gradient(135deg, var(--c1), var(--c2)); overflow: hidden; text-decoration: none;
+  }
+  .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover-name { position: relative; color: #fff; font-size: 1.6rem; line-height: 1; padding: 16px; }
+  .badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
+  .badge {
+    font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.92); color: #5e1139;
+  }
+  .badge.sample { background: rgba(20,8,16,.7); color: #fff; }
+
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+  .genre { font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--bu-muted); }
+  h3 { font-family: var(--bu-font-display); font-weight: 800; font-style: italic; font-stretch: 110%; font-size: 1.3rem; line-height: 1.15; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--bu-accent); }
+  p { color: var(--bu-muted); font-size: .95rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 8px; }
+  .play { min-height: 40px; padding: 0 16px; font-size: .9rem; }
+  .details { font-size: .85rem; font-weight: 600; text-decoration: none; }
+  .stores { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .store { font-size: .85rem; font-weight: 600; color: var(--bu-fg); }
+  .store.pending { color: var(--bu-muted); font-weight: 500; }
+</style>

@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import kimmisShot from '../assets/games/kimmis-mobil.jpg';
+import jellvyShot from '../assets/games/jellvy-mobil.jpg';
+import GameCard from '../components/GameCard.astro';
+import { contact } from '../config';
+import { type Lang, path, t } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const featured = (await getCollection('games', (g) => g.data.featured))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+// Sloganın her cümlesi ayrı satırda (dar ekranda "O" gibi tek kelime satır sonunda kalmasın)
+const tagline = t(lang, 'site.tagline').split(/(?<=\.)\s+/);
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'BU · birileriuretiyor',
+  alternateName: ['BU', 'birileriuretiyor'],
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/icon-512.png', Astro.site).href,
+  email: contact.email,
+  sameAs: [contact.instagram.url, contact.tiktok.url],
+};
+// Girişteki telefonlar: her oyundan bir ekran (Kimmiş? solda önde, Jellvy sağda)
+const phones = [
+  { src: jellvyShot, cls: 'p3' },
+  { src: kimmisShot, cls: 'p1' },
+];
+const roadmap = [
+  { name: t(lang, 'roadmap.web'), state: t(lang, 'roadmap.web.state'), on: true },
+  { name: t(lang, 'roadmap.play'), state: t(lang, 'roadmap.play.state'), on: false },
+  { name: t(lang, 'roadmap.ios'), state: t(lang, 'roadmap.ios.state'), on: true },
+];
+---
+<script type="application/ld+json" set:html={JSON.stringify(org)} />
+
+<div class="hero-wrap">
+<section class="hero container">
+  <div class="hero-text">
+  <span class="eyebrow">{t(lang, 'home.eyebrow')}</span>
+  <h1 class="bu-display">{tagline.map((line) => <span class="line">{line}</span>)}</h1>
+  <p class="lede">{t(lang, 'home.lede')}</p>
+  <div class="ctas">
+    <a class="btn btn-primary" href={path(lang, 'games')}>{t(lang, 'home.cta.games')}</a>
+    <a class="btn btn-ghost" href={contact.instagram.url} rel="noopener" target="_blank">{t(lang, 'home.cta.follow')}</a>
+  </div>
+
+  <div class="roadmap" aria-label={t(lang, 'roadmap.title')}>
+    <span class="eyebrow">{t(lang, 'roadmap.title')}</span>
+    <ol>
+      {roadmap.map((r) => (
+        <li class:list={{ on: r.on }}>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="rname">{r.name}</span>
+          <span class="rstate">{r.state}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    {phones.map((p) => (
+      <div class:list={['phone', p.cls]}>
+        <Image src={p.src} alt="" width={260} densities={[1, 2]} loading="eager" />
+      </div>
+    ))}
+  </div>
+</section>
+</div>
+
+<section class="container block">
+  <div class="head">
+    <h2 class="bu-display">{t(lang, 'home.featured')}</h2>
+    <a class="more" href={path(lang, 'games')}>{t(lang, 'home.allGames')} →</a>
+  </div>
+  {featured.length
+    ? <div class="grid">{featured.map((g) => <GameCard game={g} lang={lang} />)}</div>
+    : <p class="empty">{t(lang, 'games.empty')}</p>}
+</section>
+
+<section class="container block name">
+  <div class="initials bu-display" aria-hidden="true"><span>B</span>irileri <span>U</span>retiyor</div>
+  <div>
+    <h2 class="bu-display">{t(lang, 'home.name.title')}</h2>
+    <p>{t(lang, 'home.name.body')}</p>
+  </div>
+</section>
+
+<section class="container block">
+  <div class="cta-band">
+    <h2 class="bu-display">{t(lang, 'home.contact.title')}</h2>
+    <a class="btn btn-light" href={path(lang, 'contact')}>{t(lang, 'home.contact.cta')}</a>
+  </div>
+</section>
+
+<style>
+  /* Giriş: arkada marka renklerinde ışık + ince nokta dokusu */
+  .hero-wrap { position: relative; overflow: hidden; }
+  .hero-wrap::before {
+    content: ''; position: absolute; inset: -20% -10% 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(40% 50% at 78% 40%, color-mix(in srgb, #fd457f 30%, transparent), transparent 70%),
+      radial-gradient(35% 45% at 95% 10%, color-mix(in srgb, #a81a60 35%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 10% 0%, color-mix(in srgb, #e22150 14%, transparent), transparent 70%);
+  }
+  .hero-wrap::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .5;
+    background-image: radial-gradient(color-mix(in srgb, var(--bu-fg) 22%, transparent) 1px, transparent 1.3px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(60% 70% at 80% 40%, #000, transparent 75%);
+  }
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: 32px;
+    padding-block: clamp(48px, 8vw, 96px) 32px;
+  }
+  .hero-text { display: grid; gap: 20px; }
+  .hero h1 { font-size: clamp(2.3rem, 4.9vw, 4rem); line-height: .98; }
+
+  .stage { position: relative; height: clamp(380px, 42vw, 540px); }
+  .phone {
+    position: absolute; top: 50%; left: 50%; width: clamp(150px, 15vw, 210px); aspect-ratio: 390 / 844;
+    padding: 7px; border-radius: 30px; background: #140810;
+    box-shadow: 0 30px 60px -20px rgba(20, 8, 16, .6), 0 0 0 1.5px rgba(255, 255, 255, .12) inset;
+    animation: float 6s ease-in-out infinite;
+  }
+  .phone :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 24px; display: block; }
+  .p1 { --r: -7deg; --x: -88%; --y: -50%; z-index: 1; animation-delay: -2s; }
+  .p3 { --r: 8deg;  --x: -10%; --y: -46%; animation-delay: -4s; }
+  .phone { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  @keyframes float {
+    0%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+    50% { transform: translate(var(--x), calc(var(--y) - 3%)) rotate(var(--r)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .phone { animation: none; } }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .stage { height: 360px; margin-top: -8px; }
+    .phone { width: 140px; }
+  }
+  .hero h1 .line { display: block; }
+  .lede { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--bu-muted); max-width: 52ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+  .roadmap { display: grid; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--bu-line); }
+  .roadmap ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 36px; }
+  .roadmap li { display: flex; align-items: center; gap: 10px; color: var(--bu-muted); }
+  .dot { width: 10px; height: 10px; border-radius: 999px; border: 2px solid currentColor; }
+  .on { color: var(--bu-fg); }
+  .on .dot { background: var(--bu-accent); border-color: var(--bu-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bu-accent) 22%, transparent); }
+  .rname { font-weight: 600; }
+  .rstate { font-size: .8rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--bu-line); }
+  .on .rstate { border-color: var(--bu-accent); color: var(--bu-accent); }
+
+  .block { margin-top: clamp(64px, 9vw, 112px); display: grid; gap: 28px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.05; }
+  .more { font-weight: 600; text-decoration: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+  .empty { color: var(--bu-muted); }
+
+  .name { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; }
+  .name p { color: var(--bu-muted); font-size: 1.1rem; margin-top: 14px; max-width: 48ch; }
+  .initials { font-size: clamp(2rem, 6vw, 4rem); line-height: 1; color: color-mix(in srgb, var(--bu-muted) 75%, var(--bu-bg)); overflow-wrap: anywhere; } /* büyük yazı için ≥3:1 */
+  .initials span { background: var(--bu-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (max-width: 760px) { .name { grid-template-columns: 1fr; gap: 20px; } }
+
+  .cta-band {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    background: var(--bu-gradient); border-radius: calc(var(--bu-radius) * 1.5);
+    padding: clamp(28px, 5vw, 48px);
+  }
+  .cta-band h2 { color: #fff; max-width: 22ch; font-size: clamp(1.5rem, 3.4vw, 2.2rem); }
+  .btn-light { background: #fff; color: #5e1139; }
+  .btn-light:hover { transform: translateY(-1px); }
+</style>

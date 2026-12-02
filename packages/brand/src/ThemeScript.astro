@@ -1,0 +1,9 @@
+---
+// <head> içinde, CSS'ten önce: kayıtlı tema seçimini sayfa çizilmeden uygular.
+---
+<script is:inline>
+  try {
+    const t = localStorage.getItem('bu-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch {}
+</script>

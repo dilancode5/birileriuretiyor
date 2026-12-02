@@ -1,0 +1,42 @@
+# Her gönderimde ve PR'da: bağımlılıkları kur, tip kontrolü yap, siteyi derle.
+# Bu depo portfolyo kopyasıdır; buradan yayın yapılmaz.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tip kontrolü
+        run: npm run check -w apps/site
+
+      - name: Siteyi derle
+        run: npm run build
+
+      - name: Önemli dosyalar üretildi mi
+        run: |
+          for f in index.html en/index.html oyunlar/index.html gizlilik/index.html sitemap-index.xml robots.txt _headers 404.html; do
+            test -f "apps/site/dist/$f" || { echo "::error::Eksik dosya: $f"; exit 1; }
+          done

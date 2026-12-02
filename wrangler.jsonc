@@ -1,0 +1,18 @@
+// Ana site, Cloudflare Workers üzerinde statik dosyalar olarak yayınlanır:
+// https://birileriuretiyor.com (www dahil). Eski workers.dev adresi kapalı.
+// Yayın: npm run build && npx wrangler deploy   (CI bunu main'e her gönderimde yapar)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "birileriuretiyor",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "birileriuretiyor.com", "custom_domain": true },
+    { "pattern": "www.birileriuretiyor.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./apps/site/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

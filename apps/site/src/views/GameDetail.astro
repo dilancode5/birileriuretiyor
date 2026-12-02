@@ -1,0 +1,175 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { type CollectionEntry, getEntry } from 'astro:content';
+import { contact, gameUrl } from '../config';
+import { type Lang, gamePath, gamePrivacyPath, path, t } from '../i18n/ui';
+import AppStoreBadge from '../components/AppStoreBadge.astro';
+
+interface Props { game: CollectionEntry<'games'>; lang: Lang }
+const { game, lang } = Astro.props;
+const g = game.data;
+const live = g.status === 'live';
+const shots = (lang === 'en' && g.screenshotsEn?.length ? g.screenshotsEn : g.screenshots);
+const playUrl = g.url ?? gameUrl(game.id);
+const hasPrivacy = Boolean(await getEntry('privacy', `${game.id}/${lang}`));
+const storeLink = (v?: string) => (v && v !== 'soon' ? v : undefined);
+
+const platforms = [
+  g.web && `${t(lang, 'game.web')}${live ? '' : ` (${t(lang, 'game.soon').toLowerCase()})`}`,
+  g.googlePlay && `Google Play${g.googlePlay === 'soon' ? ` (${t(lang, 'game.soon').toLowerCase()})` : ''}`,
+  g.appStore && `App Store (iPhone, iPad)${g.appStore === 'soon' ? ` (${t(lang, 'game.soon').toLowerCase()})` : ''}`,
+].filter(Boolean).join(', ');
+
+const info = [
+  ['game.info.genre', g.genre[lang]],
+  ['game.info.status', t(lang, live ? 'game.status.live' : 'game.status.soon')],
+  ['game.info.platforms', platforms],
+  ['game.info.devices', g.devices[lang]],
+  ['game.info.players', g.players[lang]],
+  ['game.info.language', g.languages.map((l) => t(lang, `lang.${l}`)).join(', ')],
+  ['game.info.price', g.price[lang]],
+] as const;
+
+// Arama motorları için yapılandırılmış veri (schema.org VideoGame)
+const coverUrl = g.cover ? new URL((await getImage({ src: g.cover, width: 1200 })).src, Astro.site).href : undefined;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: g.name,
+  description: g.tagline[lang],
+  url: new URL(gamePath(lang, game.id), Astro.site).href,
+  ...(coverUrl && { image: coverUrl }),
+  genre: g.genre[lang],
+  inLanguage: g.languages,
+  gamePlatform: [g.web && 'Web browser', g.googlePlay && 'Android', g.appStore && 'iOS'].filter(Boolean),
+  applicationCategory: 'Game',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'TRY', availability: live ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' },
+  publisher: { '@type': 'Organization', name: 'BU · birileriuretiyor', url: new URL('/', Astro.site).href },
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<div class="container page">
+  <nav class="crumbs" aria-label={lang === 'tr' ? 'Konum' : 'Breadcrumb'}>
+    <a href={path(lang, 'games')}>{t(lang, 'nav.games')}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{g.name}</span>
+  </nav>
+
+  <section class="hero">
+    <div class="intro">
+      <span class="eyebrow">{g.genre[lang]}</span>
+      <h1 class="bu-display">{g.name}</h1>
+      <p class="tagline">{g.tagline[lang]}</p>
+      <div class="actions">
+        {live && g.web && <a class="btn btn-primary" href={playUrl} target="_blank" rel="noopener">{t(lang, 'game.play')} <span aria-hidden="true">↗</span><span class="sr-only"> ({t(lang, 'game.newTab')})</span></a>}
+        {!live && <span class="status">{t(lang, 'game.status.soon')}</span>}
+        {g.googlePlay && (storeLink(g.googlePlay)
+          ? <a class="btn btn-ghost" href={storeLink(g.googlePlay)} rel="noopener" target="_blank">Google Play</a>
+          : <span class="store-soon">Google Play · {t(lang, 'game.soon').toLowerCase()}</span>)}
+        {g.appStore && (storeLink(g.appStore)
+          ? <AppStoreBadge url={storeLink(g.appStore)!} lang={lang} height={44} />
+          : <span class="store-soon">App Store · {t(lang, 'game.soon').toLowerCase()}</span>)}
+      </div>
+    </div>
+    {g.cover && (
+      <div class="art">
+        <Image src={g.cover} alt={`${g.name} ${t(lang, 'game.screenshot')}`} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 560px" loading="eager" fetchpriority="high" />
+      </div>
+    )}
+  </section>
+
+  <section class="about">
+    <div class="prose">
+      <h2 class="bu-display">{t(lang, 'game.about')}</h2>
+      {g.about[lang].map((p) => <p>{p}</p>)}
+    </div>
+    <aside class="facts" aria-label={t(lang, 'game.info')}>
+      <h2 class="facts-title">{t(lang, 'game.info')}</h2>
+      <dl>
+        {info.map(([k, v]) => (
+          <div><dt>{t(lang, k)}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </aside>
+  </section>
+
+  <section class="features">
+    <h2 class="bu-display">{t(lang, 'game.features')}</h2>
+    <ul>
+      {g.features[lang].map((f) => (
+        <li><h3>{f.title}</h3><p>{f.text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  {shots.length > 0 && (
+    <section class="shots">
+      <h2 class="bu-display">{t(lang, 'game.screens')}</h2>
+      <div class="strip" tabindex="0" aria-label={t(lang, 'game.screens')}>
+        {shots.map((s, i) => (
+          <Image src={s} alt={`${g.name} ${t(lang, 'game.screenshot')} ${i + 1}`} height={440} densities={[1, 2]} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="support">
+    <div>
+      <h2 class="bu-display">{t(lang, 'game.support')}</h2>
+      <p>{t(lang, 'game.support.text')}</p>
+    </div>
+    <div class="support-links">
+      <a class="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+      {hasPrivacy && <a href={gamePrivacyPath(lang, game.id)}>{t(lang, 'game.privacy')} →</a>}
+    </div>
+  </section>
+</div>
+
+<style>
+  .page { display: grid; gap: clamp(56px, 8vw, 96px); padding-block: 32px 0; }
+  .crumbs { display: flex; gap: 8px; font-size: .9rem; color: var(--bu-muted); margin-bottom: calc(clamp(56px, 8vw, 96px) * -1 + 8px); }
+  .crumbs a { color: var(--bu-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--bu-accent); }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 64px); align-items: center; padding-top: 24px; }
+  .intro { display: grid; gap: 16px; min-width: 0; }
+  h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); line-height: .95; overflow-wrap: anywhere; }
+  .tagline { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--bu-muted); max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 8px; }
+  .status { font-weight: 700; color: var(--bu-accent); border: 1.5px solid var(--bu-accent); border-radius: 999px; padding: 8px 16px; }
+  .store-soon { color: var(--bu-muted); font-weight: 500; font-size: .95rem; }
+  .art { border-radius: calc(var(--bu-radius) * 1.4); overflow: hidden; border: 1px solid var(--bu-line); box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--bu-plum) 45%, transparent); }
+  .art :global(img) { display: block; width: 100%; height: auto; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .art { order: -1; } }
+
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.05; }
+  .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .prose { display: grid; gap: 16px; min-width: 0; }
+  .prose p { font-size: 1.08rem; color: var(--bu-muted); max-width: 62ch; }
+  .facts { background: var(--bu-surface); border: 1px solid var(--bu-line); border-radius: var(--bu-radius); padding: 24px; }
+  .facts-title { font-family: var(--bu-font-body); font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--bu-muted); margin-bottom: 8px; }
+  dl { margin: 0; display: grid; }
+  dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--bu-line); }
+  dl div:first-child { border-top: 0; }
+  dt { color: var(--bu-muted); font-size: .9rem; }
+  dd { margin: 0; font-weight: 500; }
+  @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+
+  .features { display: grid; gap: 28px; }
+  .features ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .features li { display: grid; gap: 6px; align-content: start; padding: 22px; border-radius: var(--bu-radius); border: 1px solid var(--bu-line); background: var(--bu-surface); }
+  .features h3 { font-size: 1.05rem; }
+  .features li p { color: var(--bu-muted); font-size: .95rem; }
+
+  .shots { display: grid; gap: 24px; }
+  .strip { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+  .strip :global(img) { height: min(440px, 70vw); width: auto; max-width: none; border-radius: var(--bu-radius); border: 1px solid var(--bu-line); scroll-snap-align: start; flex: none; }
+
+  .support { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; padding: clamp(24px, 4vw, 40px); border-radius: calc(var(--bu-radius) * 1.4); background: var(--bu-surface); border: 1px solid var(--bu-line); }
+  .support > div:first-child { display: grid; gap: 10px; max-width: 52ch; }
+  .support p { color: var(--bu-muted); }
+  .support-links { display: grid; gap: 10px; }
+  .support-links a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .mail { font-family: var(--bu-font-display); font-style: italic; font-weight: 800; font-size: 1.15rem; }
+</style>

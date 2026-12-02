@@ -1,0 +1,16 @@
+---
+// BU logosu. Koyu temada mürdüm kısımlar zeminde kaybolmasın diye hafifçe parlatılır.
+import logo from '../assets/bu-logo.svg?url';
+interface Props { height?: number; class?: string }
+const { height = 40, class: cls } = Astro.props;
+const RATIO = 699 / 491; // bu-logo.svg viewBox genişlik / yükseklik
+const width = Math.round(height * RATIO);
+---
+<img src={logo} alt="BU · birileriuretiyor" width={width} height={height} class:list={['bu-logo', cls]} />
+
+<style>
+  :global(:root[data-theme="dark"]) .bu-logo { filter: brightness(1.3) saturate(1.1); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .bu-logo { filter: brightness(1.3) saturate(1.1); }
+  }
+</style>

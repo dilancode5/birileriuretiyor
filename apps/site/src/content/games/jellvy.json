@@ -1,0 +1,100 @@
+{
+  "name": "Jellvy",
+  "tagline": {
+    "tr": "ASMR slime yapma oyunu. Tabanı, rengi ve süsü seç, kasede karıştır; sonra uzat, bastır, kabarcıklarını patlat.",
+    "en": "An ASMR slime-making game. Pick a base, colours and add-ins, stir it in the bowl, then stretch it, squish it and pop its bubbles."
+  },
+  "genre": {
+    "tr": "ASMR · Slime yapma",
+    "en": "ASMR · Slime making"
+  },
+  "status": "soon",
+  "featured": true,
+  "order": 3,
+  "cover": "../../assets/games/jellvy-kapak.jpg",
+  "screenshots": [
+    "../../assets/games/jellvy-mobil.jpg",
+    "../../assets/games/jellvy-renk.jpg",
+    "../../assets/games/jellvy-sus.jpg",
+    "../../assets/games/jellvy-karistir.jpg",
+    "../../assets/games/jellvy-uzat.jpg"
+  ],
+  "coverAlt": {
+    "tr": "Jellvy oyununun kapak görseli: parlak pembe bir slime",
+    "en": "Cover art for Jellvy: a glossy pink slime"
+  },
+  "coverColor": "#17BFC5",
+  "googlePlay": "soon",
+  "appStore": "soon",
+  "about": {
+    "tr": [
+      "Jellvy, telefonda oynanan rahatlatıcı bir slime yapma oyunu. Tabanını, renklerini ve süslerini seçip kendi slime'ını yaparsın; sonra parmaklarınla onunla oynarsın.",
+      "Slime gerçek bir yumuşak cisim simülasyonu: şekli, parlaklığı, kıvamı ve kabarcıkları senin tarifinden çıkar, sesleri de parmaklarının hareketine göre anında üretilir."
+    ],
+    "en": [
+      "Jellvy is a relaxing slime-making game for your phone. Choose a base, colours and add-ins to make your own slime, then play with it using your fingers.",
+      "The slime is a real soft-body simulation: its shape, gloss, firmness and bubbles come from your recipe, and its sounds are generated live from what your fingers do."
+    ]
+  },
+  "features": {
+    "tr": [
+      {
+        "title": "Tabanını seç",
+        "text": "Şeffaf, beyaz tutkal, bulut, tereyağı, jöle ya da metalik."
+      },
+      {
+        "title": "Renk ve süs ekle",
+        "text": "En fazla 5 damla renk; sim, köpük boncuk, şeker serpme, yıldız, kalp, inci ve daha fazlası."
+      },
+      {
+        "title": "Kıvamını ayarla",
+        "text": "Aktivatör sertleştirir, losyon yumuşatır, tıraş köpüğü kabartır, su akışkan yapar."
+      },
+      {
+        "title": "Karıştır ve oyna",
+        "text": "Kasede daireler çizerek karıştır; sonra uzat, bastır, kabarcıkları patlat. Uzatma rekoru jeton kazandırır."
+      },
+      {
+        "title": "Siparişleri tamamla",
+        "text": "Müşteri siparişleriyle jeton kazan, yeni malzemelerin kilidini aç, slime'larını kavanozlarda biriktir."
+      }
+    ],
+    "en": [
+      {
+        "title": "Pick a base",
+        "text": "Clear, white glue, cloud, butter, jelly or metallic."
+      },
+      {
+        "title": "Add colour and add-ins",
+        "text": "Up to 5 drops of colour; glitter, foam beads, sprinkles, stars, hearts, pearls and more."
+      },
+      {
+        "title": "Set the texture",
+        "text": "Activator firms it up, lotion softens it, shaving foam fluffs it, water makes it runny."
+      },
+      {
+        "title": "Stir and play",
+        "text": "Draw circles in the bowl to mix, then stretch, squish and pop the bubbles. A new stretch record earns coins."
+      },
+      {
+        "title": "Fill orders",
+        "text": "Earn coins from customer orders, unlock new ingredients and keep your slimes in jars."
+      }
+    ]
+  },
+  "players": {
+    "tr": "Tek oyunculu",
+    "en": "Single player"
+  },
+  "languages": [
+    "tr"
+  ],
+  "price": {
+    "tr": "Ücretsiz · isteğe bağlı ödüllü reklam",
+    "en": "Free · optional rewarded ads"
+  },
+  "devices": {
+    "tr": "Telefon (dikey)",
+    "en": "Phone (portrait)"
+  }
+}

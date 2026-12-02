@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import GameDetail from '../../../../views/GameDetail.astro';
+import { gamePath } from '../../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const games = await getCollection('games');
+  return games.map((game) => ({ params: { slug: game.id }, props: { game } }));
+}
+const { game } = Astro.props;
+// App Store'daysa Safari'de "uygulamada aç" şeridi
+const appId = game.data.appStore?.match(/\/id(\d+)/)?.[1];
+const lang = 'en';
+---
+<Base lang={lang} page="games" alt={{ tr: gamePath('tr', game.id), en: gamePath('en', game.id) }}
+      title={game.data.seoTitle?.[lang] ?? game.data.name} description={game.data.seoDescription?.[lang] ?? game.data.tagline[lang]} image={game.data.cover}>
+  {appId && <meta slot="head" name="apple-itunes-app" content={`app-id=${appId}`} />}
+  <GameDetail game={game} lang={lang} />
+</Base>

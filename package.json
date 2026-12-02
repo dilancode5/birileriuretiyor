@@ -1,0 +1,16 @@
+{
+  "name": "birileriuretiyor",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/site",
+    "build": "npm run build -w apps/site",
+    "press-kit": "sh scripts/press-kit.sh"
+  },
+  "devDependencies": {
+    "wrangler": "^4.162.0"
+  }
+}
